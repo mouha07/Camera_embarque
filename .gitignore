@@ -1,0 +1,63 @@
+# 🎥 Caméra Raspberry Pi 3 - .gitignore
+
+# Fichiers vidéo
+videos/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Configuration personnalisée
+config.py
+
+# Fichiers Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Environnements virtuels
+venv/
+env/
+ENV/
+
+# Logs
+*.log
+logs/
+
+# Fichiers de test
+test.jpg
+test.png
+*.tmp
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Fichiers temporaires
+*.backup
+*.bak
+*~
