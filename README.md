@@ -1,6 +1,57 @@
-# 🎥 Prototype Caméra Raspberry Pi 3
+# 🎥 Prototype Caméra Raspberry Pi 3 avec Base de Données
 
-Application simple pour enregistrement vidéo local et streaming en temps réel sur Raspberry Pi 3.
+Application complète pour enregistrement vidéo local, streaming en temps réel et upload automatique vers serveur avec gestion base de données sur Raspberry Pi 3.
+
+## 📋 Fonctionnalités
+
+### ✅ Enregistrement vidéo
+- Capture vidéo depuis caméra CSI Raspberry Pi
+- Sauvegarde en fichiers MP4 locaux (720p)
+- Boutons Start/Stop via interface web
+
+### ✅ Streaming en direct
+- Diffusion du flux vidéo en temps réel (640x480)
+- Format MJPEG pour compatibilité navigateur
+- Optimisé pour les performances du Pi 3
+
+### ✅ Upload automatique vers serveur
+- Queue d'upload locale avec retry automatique
+- Métadonnées extraites automatiquement
+- Statut temps réel des uploads
+- Gestion des erreurs avec relance
+
+### ✅ Serveur de gestion centralisé
+- API REST complète
+- Base de données SQLite pour métadonnées
+- Interface web de consultation
+- Stockage organisé des fichiers vidéos
+
+### ✅ Interface web améliorée
+- Design moderne et responsive
+- Visualisation flux live + contrôles
+- Gestion vidéos locales et queue upload
+- Statistiques temps réel
+
+## 🏗️ Architecture
+
+### Composants
+```
+📱 Raspberry Pi (Client)          🖥️ Serveur Central
+├── app_enhanced.py              ├── server.py
+├── client_uploader.py           ├── database/
+├── local_videos.db              │   ├── schema.sql
+└── videos/ (local)              │   └── videos.db
+                                 └── uploads/videos/
+```
+
+### Flux de données
+```
+1. 🎥 Enregistrement → videos/ (local)
+2. 📤 Upload → Queue locale 
+3. 🚀 Upload → Serveur central
+4. 💾 Sauvegarde → Base de données
+5. 📊 Consultation → Interface web
+```
 
 ## 📋 Fonctionnalités
 
@@ -39,22 +90,44 @@ sudo raspi-config
 # Naviguer vers: Interfacing Options > Camera > Enable
 ```
 
-### 2. Installation du projet
+### 2. Installation du projet complet
 
 ```bash
 # Cloner ou copier le projet
 cd /home/pi
-mkdir camera-app
-cd camera-app
+mkdir camera-app-enhanced
+cd camera-app-enhanced
 
-# Copier les fichiers du projet
-# (app.py, templates/index.html, requirements.txt)
+# Copier tous les fichiers du projet :
+# - app_enhanced.py (application caméra avec upload)
+# - server.py (serveur central)
+# - client_uploader.py (module upload)
+# - templates/index_enhanced.html (interface web)
+# - database/schema.sql (schéma base de données)
+# - config.json & client_config.json (configurations)
+# - requirements.txt (dépendances)
 
 # Installer les dépendances Python
 pip3 install -r requirements.txt
 
-# Créer le dossier vidéos
-mkdir videos
+# Créer les dossiers nécessaires
+mkdir -p videos database uploads/videos
+```
+
+### 3. Configuration
+
+```bash
+# Éditer la configuration principale
+nano config.json
+
+# Modifier les URLs et IDs selon votre environnement
+{
+    "upload": {
+        "enabled": true,
+        "server_url": "http://IP_SERVEUR:5001",
+        "agent_id": "pi_camera_01"
+    }
+}
 ```
 
 ### 3. Test de la caméra
@@ -69,22 +142,48 @@ raspistill -o test.jpg
 
 ## 🚀 Utilisation
 
-### Démarrage local
+### Démarrage du serveur central
 ```bash
-cd /home/pi/camera-app
-python3 app.py
+# Sur le serveur (peut être le même Raspberry Pi)
+python3 server.py
+# Interface serveur: http://localhost:5001
 ```
 
-### Démarrage avec accès réseau
+### Démarrage de l'application caméra
 ```bash
-python3 app.py --host 0.0.0.0
+# Sur le Raspberry Pi avec caméra
+python3 app_enhanced.py
+
+# Pour accès réseau
+python3 app_enhanced.py --host 0.0.0.0
 ```
 
-### Accès à l'interface
+### Accès aux interfaces
 
-- **Local**: http://localhost:5000
-- **Réseau local**: http://[IP_DU_PI]:5000
-- **Stream direct**: http://[IP_DU_PI]:5000/stream
+- **Application caméra** : `http://[IP_PI]:5000`
+- **Serveur central** : `http://[IP_SERVEUR]:5001` 
+- **Stream direct** : `http://[IP_PI]:5000/stream`
+
+## 🎮 Utilisation des interfaces
+
+### 1. Interface caméra (port 5000)
+- **Streaming live** : Visualisation temps réel
+- **Enregistrement** : Boutons Start/Stop
+- **Vidéos locales** : Liste avec téléchargement/suppression
+- **Queue upload** : Statut des uploads vers serveur
+- **Statistiques upload** : Compteurs en temps réel
+
+### 2. Interface serveur (port 5001)
+- **Dashboard** : Statistiques globales
+- **API REST** : Endpoints pour intégration
+- **Consultation vidéos** : Liste centralisée
+- **Téléchargement** : Accès aux fichiers stockés
+
+### 3. Flux de travail
+1. **Enregistrer** une vidéo via l'interface caméra
+2. **Upload automatique** vers le serveur (si activé)
+3. **Consultation** via l'interface serveur
+4. **Téléchargement** depuis le serveur centralisé
 
 ## 🎮 Utilisation de l'interface
 
@@ -107,13 +206,24 @@ python3 app.py --host 0.0.0.0
 ## 📁 Structure du projet
 
 ```
-camera-app/
-├── app.py                 # Application principale Flask
+camera-app-enhanced/
+├── app_enhanced.py              # Application caméra avec upload
+├── server.py                    # Serveur central avec API
+├── client_uploader.py           # Module upload client
 ├── templates/
-│   └── index.html        # Interface web
-├── requirements.txt      # Dépendances Python
-├── videos/              # Dossier des vidéos (créé automatiquement)
-└── README.md           # Ce fichier
+│   ├── index.html              # Interface caméra simple
+│   └── index_enhanced.html     # Interface caméra avec upload
+├── database/
+│   ├── schema.sql              # Schéma base de données
+│   └── videos.db               # Base SQLite (créé auto)
+├── uploads/
+│   └── videos/                 # Stockage serveur (créé auto)
+├── videos/                     # Stockage local Pi (créé auto)
+├── config.json                 # Configuration principale
+├── client_config.json          # Configuration client upload
+├── requirements.txt            # Dépendances Python
+├── local_videos.db             # Queue upload locale (créé auto)
+└── README.md                   # Cette documentation
 ```
 
 ## 🔧 Configuration

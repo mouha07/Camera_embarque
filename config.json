@@ -1,0 +1,28 @@
+{
+    "database": {
+        "type": "sqlite",
+        "path": "database/videos.db",
+        "schema": "database/schema.sql"
+    },
+    "storage": {
+        "upload_folder": "uploads/videos",
+        "max_size_mb": 500,
+        "allowed_extensions": [".mp4", ".avi", ".mov", ".mkv"]
+    },
+    "server": {
+        "host": "0.0.0.0",
+        "port": 5001,
+        "debug": false
+    },
+    "upload": {
+        "enabled": true,
+        "server_url": "http://localhost:5001",
+        "agent_id": "pi_camera_01",
+        "agent_name": "Raspberry Pi Camera 01",
+        "auto_upload": true,
+        "delete_after_upload": false,
+        "max_retries": 3,
+        "retry_delay": 30,
+        "upload_timeout": 300
+    }
+}

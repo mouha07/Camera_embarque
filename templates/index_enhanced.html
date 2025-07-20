@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎥 Caméra Raspberry Pi 3 Enhanced</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .main-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .stream-container {
+            text-align: center;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .stream-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .controls, .upload-status {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .controls h3, .upload-status h3 {
+            margin-top: 0;
+            color: #2d3436;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        
+        .btn-start {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+        }
+        
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 184, 148, 0.4);
+        }
+        
+        .btn-stop {
+            background: linear-gradient(45deg, #e17055, #d63031);
+            color: white;
+        }
+        
+        .btn-stop:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(214, 48, 49, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(116, 185, 255, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .status.recording {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.stopped {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .upload-info {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        
+        .upload-info.enabled {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        
+        .upload-info.disabled {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .upload-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2d3436;
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #636e72;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #6c757d;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            color: #007bff;
+            border-bottom-color: #007bff;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .videos-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .video-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .video-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .video-info {
+            flex-grow: 1;
+        }
+        
+        .video-name {
+            font-weight: bold;
+            color: #2d3436;
+        }
+        
+        .video-details {
+            font-size: 0.9em;
+            color: #636e72;
+            margin-top: 5px;
+        }
+        
+        .video-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-download {
+            background: #0984e3;
+            color: white;
+        }
+        
+        .btn-download:hover {
+            background: #74b9ff;
+        }
+        
+        .btn-delete {
+            background: #e17055;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background: #fd79a8;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #636e72;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .queue-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .queue-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .queue-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .queue-status.uploaded {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .queue-status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        @media (max-width: 768px) {
+            .main-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .video-item, .queue-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .video-actions {
+                margin-top: 10px;
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .upload-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎥 Caméra Raspberry Pi 3 Enhanced</h1>
+            <p>Enregistrement vidéo local & Upload automatique vers serveur</p>
+        </div>
+        
+        <div class="content">
+            <div class="main-section">
+                <div class="stream-container">
+                    <h3>📹 Flux vidéo en direct</h3>
+                    <img id="videoStream" src="/stream" alt="Flux vidéo en direct" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQwIiBoZWlnaHQ9IjQ4MCIgdmlld0JveD0iMCAwIDY0MCA0ODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iNDgwIiBmaWxsPSIjZjhlOWZhIi8+Cjx0ZXh0IHg9IjMyMCIgeT0iMjQwIiBmaWxsPSIjNjM2ZTcyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjI0cHgiPkNhbcOpcmEgbm9uIGRpc3BvbmlibGU8L3RleHQ+Cjwvc3ZnPg=='">
+                </div>
+                
+                <div class="controls-panel">
+                    <div class="controls">
+                        <h3>🎮 Contrôles</h3>
+                        
+                        <div id="status" class="status stopped">
+                            ⏹️ Prêt à enregistrer
+                        </div>
+                        
+                        <button id="startBtn" class="btn btn-start" onclick="startRecording()">
+                            ▶️ Démarrer l'enregistrement
+                        </button>
+                        
+                        <button id="stopBtn" class="btn btn-stop" onclick="stopRecording()" disabled>
+                            ⏹️ Arrêter l'enregistrement
+                        </button>
+                        
+                        <button class="btn btn-secondary" onclick="refreshData()">
+                            🔄 Actualiser
+                        </button>
+                    </div>
+                    
+                    <div class="upload-status">
+                        <h3>📤 Statut Upload</h3>
+                        
+                        <div id="uploadInfo" class="upload-info disabled">
+                            🔄 Chargement...
+                        </div>
+                        
+                        <div id="uploadStats" class="upload-stats">
+                            <!-- Stats dynamiques -->
+                        </div>
+                        
+                        <button id="retryBtn" class="btn btn-secondary" onclick="retryUploads()" style="font-size: 14px;">
+                            🔄 Relancer uploads
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('local-videos')">📁 Vidéos Locales</button>
+                <button class="tab" onclick="showTab('upload-queue')">📤 Queue Upload</button>
+            </div>
+            
+            <div id="local-videos" class="tab-content active">
+                <div class="videos-section">
+                    <h3>📁 Vidéos enregistrées localement</h3>
+                    <div id="localVideosList" class="loading">
+                        <div class="pulse">Chargement des vidéos...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="upload-queue" class="tab-content">
+                <div class="videos-section">
+                    <h3>📤 Queue d'upload</h3>
+                    <div id="uploadQueueList" class="loading">
+                        <div class="pulse">Chargement de la queue...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let isRecording = false;
+        let uploadEnabled = false;
+        
+        // Charger les données au démarrage
+        window.onload = function() {
+            refreshData();
+            
+            // Actualiser le statut toutes les 3 secondes
+            setInterval(updateStatus, 3000);
+            
+            // Actualiser les données complètes toutes les 30 secondes
+            setInterval(refreshData, 30000);
+        };
+        
+        // Démarrer l'enregistrement
+        async function startRecording() {
+            try {
+                const response = await fetch('/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    isRecording = true;
+                    updateButtons();
+                    showStatus('🔴 ' + data.message, 'recording');
+                    
+                    // Actualiser après un délai
+                    setTimeout(refreshData, 1000);
+                } else {
+                    showStatus('❌ Erreur: ' + data.message, 'stopped');
+                }
+            } catch (error) {
+                showStatus('❌ Erreur de connexion', 'stopped');
+                console.error('Erreur:', error);
+            }
+        }
+        
+        // Arrêter l'enregistrement
+        async function stopRecording() {
+            try {
+                const response = await fetch('/stop', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    isRecording = false;
+                    updateButtons();
+                    showStatus('✅ ' + data.message, 'stopped');
+                    
+                    // Actualiser après un délai
+                    setTimeout(refreshData, 2000);
+                } else {
+                    showStatus('❌ Erreur: ' + data.message, 'stopped');
+                }
+            } catch (error) {
+                showStatus('❌ Erreur de connexion', 'stopped');
+                console.error('Erreur:', error);
+            }
+        }
+        
+        // Mettre à jour le statut
+        async function updateStatus() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+                
+                isRecording = data.recording;
+                updateButtons();
+                
+                if (isRecording) {
+                    const filename = data.current_file || 'fichier en cours';
+                    showStatus(`🔴 Enregistrement: ${filename}`, 'recording');
+                } else {
+                    showStatus('⏹️ Prêt à enregistrer', 'stopped');
+                }
+                
+                // Mettre à jour le statut d'upload
+                updateUploadInfo(data.upload);
+                
+            } catch (error) {
+                console.error('Erreur mise à jour statut:', error);
+            }
+        }
+        
+        // Mettre à jour les informations d'upload
+        function updateUploadInfo(uploadData) {
+            const uploadInfo = document.getElementById('uploadInfo');
+            const uploadStats = document.getElementById('uploadStats');
+            
+            if (!uploadData || !uploadData.enabled) {
+                uploadInfo.className = 'upload-info disabled';
+                uploadInfo.innerHTML = '📤 Upload désactivé';
+                uploadStats.innerHTML = '';
+                uploadEnabled = false;
+                return;
+            }
+            
+            uploadEnabled = true;
+            uploadInfo.className = 'upload-info enabled';
+            uploadInfo.innerHTML = `
+                📤 Upload activé<br>
+                🖥️ Serveur: ${uploadData.server_url}<br>
+                🏷️ Agent: ${uploadData.agent_id}
+            `;
+            
+            // Afficher les stats si disponibles
+            if (uploadData.queue_status && uploadData.queue_status.status_counts) {
+                const stats = uploadData.queue_status.status_counts;
+                uploadStats.innerHTML = `
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.pending || 0}</div>
+                        <div class="stat-label">En attente</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.uploaded || 0}</div>
+                        <div class="stat-label">Uploadées</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.error || 0}</div>
+                        <div class="stat-label">Erreurs</div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Mettre à jour les boutons
+        function updateButtons() {
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            startBtn.disabled = isRecording;
+            stopBtn.disabled = !isRecording;
+        }
+        
+        // Afficher le statut
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+        
+        // Actualiser toutes les données
+        function refreshData() {
+            updateStatus();
+            refreshLocalVideos();
+            if (uploadEnabled) {
+                refreshUploadQueue();
+            }
+        }
+        
+        // Actualiser la liste des vidéos locales
+        async function refreshLocalVideos() {
+            try {
+                const response = await fetch('/videos');
+                const data = await response.json();
+                
+                const videosList = document.getElementById('localVideosList');
+                
+                if (data.success && data.videos.length > 0) {
+                    videosList.innerHTML = '<ul class="video-list">' +
+                        data.videos.map(video => `
+                            <li class="video-item">
+                                <div class="video-info">
+                                    <div class="video-name">${video.filename}</div>
+                                    <div class="video-details">
+                                        📅 ${video.date} • 📊 ${video.size}
+                                    </div>
+                                </div>
+                                <div class="video-actions">
+                                    <a href="/download/${video.filename}" class="btn-small btn-download">
+                                        ⬇️ Télécharger
+                                    </a>
+                                    <button class="btn-small btn-delete" onclick="deleteVideo('${video.filename}')">
+                                        🗑️ Supprimer
+                                    </button>
+                                </div>
+                            </li>
+                        `).join('') +
+                        '</ul>';
+                } else if (data.success) {
+                    videosList.innerHTML = '<p style="text-align: center; color: #636e72;">📭 Aucune vidéo locale</p>';
+                } else {
+                    videosList.innerHTML = '<p style="text-align: center; color: #e17055;">❌ Erreur de chargement</p>';
+                }
+            } catch (error) {
+                document.getElementById('localVideosList').innerHTML = '<p style="text-align: center; color: #e17055;">❌ Erreur de connexion</p>';
+                console.error('Erreur:', error);
+            }
+        }
+        
+        // Actualiser la queue d'upload
+        async function refreshUploadQueue() {
+            try {
+                const response = await fetch('/upload/queue');
+                const data = await response.json();
+                
+                const queueList = document.getElementById('uploadQueueList');
+                
+                if (data.success && data.local_videos && data.local_videos.length > 0) {
+                    queueList.innerHTML = data.local_videos.map(video => `
+                        <div class="queue-item">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong>${video.original_filename || video.filename}</strong>
+                                    <span class="queue-status ${video.status}">${video.status.toUpperCase()}</span>
+                                </div>
+                                <div style="font-size: 0.9em; color: #636e72;">
+                                    ${new Date(video.created_at).toLocaleString()}
+                                </div>
+                            </div>
+                            ${video.error_message ? `<div style="color: #721c24; font-size: 0.9em; margin-top: 5px;">❌ ${video.error_message}</div>` : ''}
+                            ${video.retry_count > 0 ? `<div style="color: #856404; font-size: 0.9em; margin-top: 5px;">🔄 Tentatives: ${video.retry_count}</div>` : ''}
+                        </div>
+                    `).join('');
+                } else if (data.success) {
+                    queueList.innerHTML = '<p style="text-align: center; color: #636e72;">📭 Aucune vidéo en queue</p>';
+                } else {
+                    queueList.innerHTML = `<p style="text-align: center; color: #e17055;">❌ ${data.error || 'Erreur de chargement'}</p>`;
+                }
+            } catch (error) {
+                document.getElementById('uploadQueueList').innerHTML = '<p style="text-align: center; color: #e17055;">❌ Upload non disponible</p>';
+                console.error('Erreur:', error);
+            }
+        }
+        
+        // Relancer les uploads
+        async function retryUploads() {
+            if (!uploadEnabled) {
+                alert('Upload non activé');
+                return;
+            }
+            
+            try {
+                document.getElementById('retryBtn').disabled = true;
+                document.getElementById('retryBtn').textContent = '🔄 En cours...';
+                
+                const response = await fetch('/upload/retry', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ ' + data.message);
+                    setTimeout(refreshUploadQueue, 2000);
+                } else {
+                    alert('❌ ' + (data.error || 'Erreur'));
+                }
+            } catch (error) {
+                alert('❌ Erreur de connexion');
+                console.error('Erreur:', error);
+            } finally {
+                document.getElementById('retryBtn').disabled = false;
+                document.getElementById('retryBtn').textContent = '🔄 Relancer uploads';
+            }
+        }
+        
+        // Supprimer une vidéo locale
+        async function deleteVideo(filename) {
+            if (!confirm(`Êtes-vous sûr de vouloir supprimer "${filename}" ?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/delete/${filename}`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    refreshLocalVideos();
+                } else {
+                    alert('Erreur lors de la suppression: ' + data.error);
+                }
+            } catch (error) {
+                alert('Erreur de connexion');
+                console.error('Erreur:', error);
+            }
+        }
+        
+        // Gestion des onglets
+        function showTab(tabName) {
+            // Cacher tous les contenus
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Désactiver tous les onglets
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Activer l'onglet sélectionné
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Actualiser les données de l'onglet
+            if (tabName === 'upload-queue') {
+                refreshUploadQueue();
+            } else if (tabName === 'local-videos') {
+                refreshLocalVideos();
+            }
+        }
+        
+        // Gérer les erreurs de stream vidéo
+        document.getElementById('videoStream').onerror = function() {
+            console.log('Erreur de chargement du stream vidéo');
+        };
+    </script>
+</body>
+</html>

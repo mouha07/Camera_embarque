@@ -1,0 +1,9 @@
+{
+    "local_db": "local_videos.db",
+    "max_retries": 3,
+    "retry_delay": 30,
+    "upload_timeout": 300,
+    "chunk_size": 1048576,
+    "auto_retry": true,
+    "delete_after_upload": false
+}
