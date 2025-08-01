@@ -1,0 +1,32 @@
+{
+  "database": {
+    "path": "database/videos.db",
+    "schema": "database/schema.sql"
+  },
+  "storage": {
+    "upload_folder": "uploads/videos",
+    "max_size_mb": 500,
+    "allowed_extensions": [".mp4", ".avi", ".mov", ".mkv"]
+  },
+  "server": {
+    "host": "0.0.0.0",
+    "port": 5001,
+    "debug": false
+  },
+  "raspberry_pis": [
+    {
+      "id": "pi_camera_01",
+      "name": "Caméra Raspberry Pi 01",
+      "ip": "192.168.1.100",
+      "port": 5000,
+      "location": "Bureau principal"
+    },
+    {
+      "id": "pi_camera_02",
+      "name": "Caméra Raspberry Pi 02",
+      "ip": "192.168.1.101",
+      "port": 5000,
+      "location": "Salon"
+    }
+  ]
+}
